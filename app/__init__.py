@@ -1,0 +1,1 @@
+"""AURIX AI application package."""

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f2eb">
+    <title>AURIX AI</title>
+    <link rel="stylesheet" href="/static/styles.css?v=2">
+    <script src="/static/app.js" defer></script>
+</head>
+
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" aria-label="Chat sidebar">
+            <a class="brand" href="/chat-ui" aria-label="AURIX AI home">
+                <span class="brand-mark" aria-hidden="true">A</span>
+                <span class="brand-name">AURIX <span>AI</span></span>
+            </a>
+
+            <button class="new-chat-button" id="new-chat" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+                <span>New chat</span>
+                <span class="shortcut">N</span>
+            </button>
+
+            <div class="sidebar-label">RECENT</div>
+            <nav id="chat-list" class="chat-list" aria-label="Recent chats"></nav>
+            <button class="memory-button" id="open-memories" type="button">Manage memories</button>
+            <button class="memory-button" id="open-workspace" type="button">Notes and tasks</button>
+
+            <div class="sidebar-bottom">
+                <div class="local-badge"><span class="local-dot"></span> LOCAL SESSION</div>
+                <div class="model-name">qwen2.5 · 1.5b</div>
+            </div>
+        </aside>
+        <button class="sidebar-backdrop" id="sidebar-backdrop" type="button"
+            aria-label="Close chat navigation"></button>
+
+        <main class="workspace">
+            <header class="topbar">
+                <button class="mobile-menu-button" id="toggle-sidebar" type="button" aria-label="Open chat navigation"
+                    aria-expanded="false" title="Open chat navigation">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">A</span><span>AURIX AI</span>
+                </div>
+                <div class="topbar-spacer"></div>
+                <button class="memory-topbar-button" id="open-memories-mobile" type="button">Memories</button>
+                <button class="memory-topbar-button" id="open-workspace-mobile" type="button">Workspace</button>
+                <div class="connection-state" id="connection-state" aria-live="polite">
+                    <span class="connection-dot"></span>
+                    <span id="connection-label">Checking local model</span>
+                </div>
+            </header>
+
+            <section class="conversation" aria-label="Conversation">
+                <div class="message-stream" id="message-stream" aria-live="polite" aria-relevant="additions text">
+                    <div class="welcome" id="welcome">
+                        <div class="welcome-kicker"><span class="kicker-rule"></span> YOUR PRIVATE AI WORKSPACE</div>
+                        <h1>Good thinking<br><em>starts here.</em></h1>
+                        <p class="welcome-copy">AURIX is ready when you are.</p>
+                        <div class="suggestions" aria-label="Suggested prompts">
+                            <button class="suggestion" type="button"
+                                data-prompt="Help me turn an idea into a clear plan.">
+                                <span class="suggestion-icon mint">↗</span>
+                                <span><strong>Shape an idea</strong><small>Turn a thought into a plan</small></span>
+                            </button>
+                            <button class="suggestion" type="button"
+                                data-prompt="Explain a difficult topic in simple terms.">
+                                <span class="suggestion-icon coral">◎</span>
+                                <span><strong>Learn something</strong><small>Make a hard topic clearer</small></span>
+                            </button>
+                            <button class="suggestion" type="button"
+                                data-prompt="Give me three useful ways to get started with Python.">
+                                <span class="suggestion-icon gold">⌘</span>
+                                <span><strong>Get unstuck</strong><small>Find a practical next step</small></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <form class="composer" id="chat-form">
+                    <label class="sr-only" for="message-input">Message AURIX AI</label>
+                    <textarea id="message-input" name="message" rows="1" maxlength="4000" placeholder="Message AURIX..."
+                        required></textarea>
+                    <div class="composer-footer">
+                        <span class="composer-note"><span class="lock-mark" aria-hidden="true">⌑</span> Stays in this
+                            browser session</span>
+                        <div class="composer-actions">
+                            <span class="char-count" id="char-count">0 / 4000</span>
+                            <button class="send-button" id="send-button" type="submit" aria-label="Send message"
+                                title="Send message">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 19V5m-6 6 6-6 6 6" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <p class="disclaimer">AURIX can make mistakes. Check important information.</p>
+            </section>
+        </main>
+    </div>
+
+    <dialog class="app-dialog" id="memory-dialog" aria-labelledby="memory-title">
+        <div class="dialog-heading">
+            <div>
+                <p class="dialog-kicker">YOUR PRIVATE NOTES</p>
+                <h2 id="memory-title">Saved memories</h2>
+            </div>
+            <button class="icon-button" id="close-memories" type="button" aria-label="Close memories">×</button>
+        </div>
+        <p class="dialog-copy">Memories are stored separately from chats and are never automatically sent to AURIX.</p>
+        <div class="memory-status" id="memory-status" role="status" aria-live="polite"></div>
+        <div class="memory-list" id="memory-list"></div>
+        <button class="primary-action" id="new-memory" type="button">Add a memory</button>
+    </dialog>
+
+    <dialog class="app-dialog memory-editor" id="memory-editor" aria-labelledby="editor-title">
+        <form id="memory-form">
+            <div class="dialog-heading">
+                <div>
+                    <p class="dialog-kicker">USER CONTROLLED</p>
+                    <h2 id="editor-title">Save a memory</h2>
+                </div>
+                <button class="icon-button" id="close-editor" type="button" aria-label="Close editor">×</button>
+            </div>
+            <label class="field-label" for="memory-category">Category</label>
+            <input id="memory-category" name="category" maxlength="80" value="general" required>
+            <label class="field-label" for="memory-content">Memory</label>
+            <textarea id="memory-content" name="content" maxlength="4000" rows="5" required></textarea>
+            <label class="approval-check"><input id="memory-approval" type="checkbox" required> I approve saving this
+                memory on this device.</label>
+            <p class="editor-error" id="editor-error" role="alert"></p>
+            <div class="dialog-actions">
+                <button class="secondary-action" id="cancel-editor" type="button">Cancel</button>
+                <button class="primary-action" id="save-memory" type="submit">Save memory</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="app-dialog workspace-dialog" id="workspace-dialog" aria-labelledby="workspace-title">
+        <div class="dialog-heading">
+            <div>
+                <p class="dialog-kicker">LOCAL WORKSPACE</p>
+                <h2 id="workspace-title">Notes and tasks</h2>
+            </div>
+            <button class="icon-button" id="close-workspace" type="button" aria-label="Close workspace">×</button>
+        </div>
+        <div class="workspace-tabs" role="tablist" aria-label="Workspace tools">
+            <button class="workspace-tab active" id="notes-tab" type="button" role="tab"
+                aria-selected="true">Notes</button>
+            <button class="workspace-tab" id="tasks-tab" type="button" role="tab" aria-selected="false">Tasks</button>
+            <button class="workspace-tab" id="documents-tab" type="button" role="tab"
+                aria-selected="false">Documents</button>
+        </div>
+        <div class="workspace-panel" id="notes-panel" role="tabpanel" aria-labelledby="notes-tab">
+            <div class="workspace-panel-heading">
+                <div class="workspace-status" id="notes-status" role="status" aria-live="polite">Loading notes…</div>
+                <button class="primary-action" id="add-note" type="button">Add note</button>
+            </div>
+            <div class="workspace-list" id="notes-list"></div>
+        </div>
+        <div class="workspace-panel" id="tasks-panel" role="tabpanel" aria-labelledby="tasks-tab" hidden>
+            <div class="workspace-panel-heading">
+                <div class="workspace-status" id="tasks-status" role="status" aria-live="polite">Loading tasks…</div>
+                <button class="primary-action" id="add-task" type="button">Add task</button>
+            </div>
+            <div class="workspace-list" id="tasks-list"></div>
+        </div>
+        <div class="workspace-panel" id="documents-panel" role="tabpanel" aria-labelledby="documents-tab" hidden>
+            <div class="document-upload-row">
+                <label class="primary-action upload-label" for="document-file">Choose text file</label>
+                <input class="sr-only" id="document-file" type="file" accept=".txt,.md,text/plain,text/markdown">
+                <span class="upload-limit">.txt / .md · max 1 MiB</span>
+            </div>
+            <div class="workspace-status" id="documents-status" role="status" aria-live="polite">Loading documents…
+            </div>
+            <label class="sr-only" for="document-search">Search uploaded documents</label>
+            <div class="document-search-row">
+                <input id="document-search" maxlength="200" placeholder="Search uploaded documents…">
+                <button class="secondary-action" id="search-documents" type="button">Search</button>
+                <button class="secondary-action" id="clear-document-search" type="button">Clear</button>
+            </div>
+            <div class="workspace-list" id="documents-list"></div>
+        </div>
+    </dialog>
+
+    <dialog class="app-dialog workspace-editor" id="workspace-editor" aria-labelledby="workspace-editor-title">
+        <form id="workspace-form">
+            <div class="dialog-heading">
+                <div>
+                    <p class="dialog-kicker" id="workspace-editor-kicker">LOCAL WORKSPACE</p>
+                    <h2 id="workspace-editor-title">Add note</h2>
+                </div>
+                <button class="icon-button" id="close-workspace-editor" type="button"
+                    aria-label="Close editor">×</button>
+            </div>
+            <label class="field-label" for="workspace-item-title">Title</label>
+            <input id="workspace-item-title" maxlength="160" required>
+            <div id="note-content-field">
+                <label class="field-label" for="workspace-note-content">Content</label>
+                <textarea id="workspace-note-content" maxlength="10000" rows="6"></textarea>
+            </div>
+            <div id="task-fields" hidden>
+                <label class="field-label" for="workspace-task-description">Description</label>
+                <textarea id="workspace-task-description" maxlength="4000" rows="3"></textarea>
+                <label class="field-label" for="workspace-task-status">Status</label>
+                <select id="workspace-task-status">
+                    <option value="pending">Pending</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+            <p class="editor-error" id="workspace-editor-error" role="alert"></p>
+            <div class="dialog-actions">
+                <button class="secondary-action" id="cancel-workspace-editor" type="button">Cancel</button>
+                <button class="primary-action" id="save-workspace-item" type="submit">Save</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+
+</html>
