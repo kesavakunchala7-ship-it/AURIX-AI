@@ -114,7 +114,7 @@ Upload uses the raw file bytes in the request body rather than multipart form da
 - `POST /documents/search` accepts `{"query":"term"}` and optional `limit` (1–20); matching is deterministic and case-insensitive, with bounded snippets.
 - `DELETE /documents/{document_id}` removes only the document record’s generated UUID-named file.
 
-The server validates the filename as metadata only, extension, declared content type, actual bytes, strict UTF-8, empty/binary content, size and storage cap. It never uses a client filename as a path, scans other directories, executes document text, or sends documents to Ollama. Text found in documents is untrusted content and does not override app instructions.
+The server validates the filename as metadata only, extension, declared content type, actual bytes, strict UTF-8, empty/binary content, size and storage cap. It never treats a client filename as a path, scans unrelated directories, or executes document text. Relevant, bounded document snippets may be included in chat prompts sent to the configured local Ollama service. Text found in documents is untrusted content and does not override app instructions.
 
 PowerShell example using a user-selected local file:
 
@@ -129,7 +129,7 @@ Back up the database and `data/documents/` together while the app is stopped. De
 
 The browser UI provides Notes and Tasks in the Workspace panel. Deleting a note or task asks for confirmation. Notes and tasks are explicitly created by the user; chat content is never converted into either automatically.
 
-The UI asks for approval before saving a memory and confirms updates/deletions. Ordinary chat never extracts memories automatically. Saved memories are not sent to Ollama in this phase.
+The UI asks for approval before saving a memory and confirms updates/deletions. Ordinary chat never extracts memories automatically. Relevant saved memories may be included as bounded context in prompts sent to the configured local Ollama service.
 
 ## Backup and Deletion
 
@@ -139,7 +139,7 @@ Stop the backend before copying `data/aurix.sqlite3` for a simple consistent bac
 
 - This is a single-user local application with no authentication or multi-user isolation.
 - Data is stored unencrypted in a local SQLite file.
-- Memories are not searched, injected into prompts, or automatically inferred.
+- Memories are searched for relevance and may be included in bounded prompts; they are not automatically inferred from ordinary chat.
 - There is no cloud sync, export UI, or automated backup system.
 - The API and UI should remain bound to `127.0.0.1`.
 
